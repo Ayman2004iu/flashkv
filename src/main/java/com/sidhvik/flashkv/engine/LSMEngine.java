@@ -209,9 +209,13 @@ public final class LSMEngine implements KVStore {
         flushMemtable();
     }
 
-    /** Force a full compaction regardless of table count. */
+    /**
+     * Force a full compaction regardless of table count. The memtable is flushed to an
+     * SSTable first, so unflushed deletes and overwrites are compacted too.
+     */
     public synchronized void compact() throws IOException {
         requireOpen();
+        flushMemtable();
         if (needsCompaction()) {
             compactAll(Integer.MAX_VALUE);
         }
@@ -290,6 +294,7 @@ public final class LSMEngine implements KVStore {
      */
     public synchronized void compactAndCrash(int deletesBeforeCrash) throws IOException {
         requireOpen();
+        flushMemtable();
         if (needsCompaction()) {
             compactAll(deletesBeforeCrash);
         }
